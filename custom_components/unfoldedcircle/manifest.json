@@ -4,6 +4,7 @@
   "categories": ["buttons_remotes"],
   "codeowners": ["@jackjpowell"],
   "config_flow": true,
+  "connectivity": ["network"],
   "dependencies": ["infrared", "zeroconf"],
   "documentation": "https://github.com/JackJPowell/hass-unfoldedcircle",
   "integration_type": "device",
@@ -11,9 +12,9 @@
   "issue_tracker": "https://github.com/JackJPowell/hass-unfoldedcircle/issues",
   "requirements": [
     "websockets>=15.0,<17.0",
-    "unfurled==0.6.7",
-    "wakeonlan==3.1.0"
+    "unfurled==0.7.0",
+    "wakeonlan==4.0.0"
   ],
-  "version": "v2.3.5",
+  "version": "v2.3.6",
   "zeroconf": ["_uc-remote._tcp.local."]
 }

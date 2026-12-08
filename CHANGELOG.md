@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## v2.3.6
+
+### Added
+
+- Connectivity filtering in the Home Assistant Marketplace
+
 ## v2.3.5
 
 ### Fixed
