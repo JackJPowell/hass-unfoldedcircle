@@ -3,11 +3,10 @@
 from dataclasses import dataclass
 
 from homeassistant.components.light import (
-    ATTR_BRIGHTNESS,
-    ATTR_RGB_COLOR,
     ColorMode,
     LightEntity,
     LightEntityDescription,
+    LightServiceArgument,
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
@@ -97,11 +96,13 @@ class UnfoldedCircleLight(UnfoldedCircleEntity, LightEntity):
     async def async_turn_on(self, **kwargs):
         """Turn the light on."""
         rgb = {}
-        if ATTR_RGB_COLOR in kwargs:
-            rgb["rgb"] = kwargs[ATTR_RGB_COLOR]
-            self._attr_rgb_color = kwargs[ATTR_RGB_COLOR]
-        if ATTR_BRIGHTNESS in kwargs:
-            self._attr_brightness = int((kwargs.get(ATTR_BRIGHTNESS, 0) / 255) * 100)
+        if LightServiceArgument.RGB_COLOR in kwargs:
+            rgb["rgb"] = kwargs[LightServiceArgument.RGB_COLOR]
+            self._attr_rgb_color = kwargs[LightServiceArgument.RGB_COLOR]
+        if LightServiceArgument.BRIGHTNESS in kwargs:
+            self._attr_brightness = int(
+                (kwargs.get(LightServiceArgument.BRIGHTNESS, 0) / 255) * 100
+            )
         await self.coordinator.api.settings.update_button(
             brightness=self._attr_brightness, static_color=rgb
         )

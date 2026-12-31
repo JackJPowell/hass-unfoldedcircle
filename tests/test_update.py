@@ -421,3 +421,72 @@ async def test_concrete_id_with_real_client(entity):
     assert requests == []
     assert entity._target_version == "3"
     assert entity._attr_in_progress is True
+
+
+@pytest.mark.parametrize(
+    (
+        "download_percent",
+        "in_progress",
+        "update_percent",
+        "downloaded_record",
+        "expected",
+    ),
+    [
+        (0, False, 0, False, True),
+        (50, False, 0, False, True),
+        (100, False, 0, False, False),
+        (0, True, 0, False, False),
+        (0, False, 20, False, False),
+        (0, False, 0, True, False),
+    ],
+)
+def test_download_progress_message_visibility(
+    entity, download_percent, in_progress, update_percent, downloaded_record, expected
+):
+    info = entity.coordinator.api.system.update_info
+    info.download_percent = download_percent
+    info.in_progress = in_progress
+    info.update_percent = update_percent
+    if downloaded_record:
+        info.available[0]["state"] = "DOWNLOADED"
+    # Exercise visibility on HA versions that predate the message API too.
+    messages = (SimpleNamespace(translation_key="download_progress"),)
+    with patch(
+        "custom_components.unfoldedcircle.update._DOWNLOAD_PROGRESS_MESSAGES", messages
+    ):
+        assert entity.release_notes_messages == (messages if expected else ())
+
+
+@pytest.mark.parametrize("phase", ["downloaded", "installing"])
+def test_download_message_stays_hidden_after_cache_refresh(entity, phase):
+    entity._updated_requested = True
+    if phase == "downloaded":
+        entity.update_download_status({"state": "DOWNLOADED"})
+    else:
+        entity.coordinator.api.system.update_info.in_progress = True
+        entity._handle_coordinator_update()
+        entity.coordinator.api.system.update_info.in_progress = False
+    with patch(
+        "custom_components.unfoldedcircle.update._DOWNLOAD_PROGRESS_MESSAGES",
+        (object(),),
+    ):
+        assert entity.release_notes_messages == ()
+
+
+def test_downloaded_older_version_does_not_hide_message(entity):
+    entity.coordinator.api.system.update_info.available = [
+        {"version": "1", "state": "DOWNLOADED"},
+        {"version": "2", "state": "DOWNLOAD"},
+    ]
+    messages = (object(),)
+    with patch(
+        "custom_components.unfoldedcircle.update._DOWNLOAD_PROGRESS_MESSAGES", messages
+    ):
+        assert entity.release_notes_messages == messages
+
+
+@pytest.mark.asyncio
+async def test_release_notes_are_returned_unchanged(entity):
+    notes = "## Firmware 2\n\nDevice release notes."
+    entity.coordinator.api.system.update_info.release_notes = notes
+    assert await entity.async_release_notes() == notes

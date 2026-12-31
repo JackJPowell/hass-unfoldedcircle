@@ -70,18 +70,29 @@ CREATE_CODESET_SCHEMA = cv.make_entity_service_schema(
     extra=vol.ALLOW_EXTRA,
 )
 
-SEND_CODESET_SCHEMA = cv.make_entity_service_schema(
-    {
-        vol.Required("command"): VolAny(str, list[str]),
-        vol.Optional("device"): str,
-        vol.Optional("codeset"): str,
-        vol.Optional("num_repeats", default=0): vol.All(
-            vol.Coerce(int), vol.Range(min=0, max=20)
-        ),
-        vol.Optional("dock"): str,
-        vol.Optional("port"): str,
-    },
-    extra=vol.ALLOW_EXTRA,
+
+def _validate_ir_codeset(data: dict[str, Any]) -> dict[str, Any]:
+    """A manufacturer codeset needs a manufacturer, including in YAML calls."""
+    if (data.get("codeset") or "").strip() and not (data.get("device") or "").strip():
+        raise vol.Invalid("A device/manufacturer is required when specifying a codeset")
+    return data
+
+
+SEND_CODESET_SCHEMA = vol.All(
+    cv.make_entity_service_schema(
+        {
+            vol.Required("command"): VolAny(str, list[str]),
+            vol.Optional("device"): str,
+            vol.Optional("codeset"): str,
+            vol.Optional("num_repeats", default=0): vol.All(
+                vol.Coerce(int), vol.Range(min=0, max=20)
+            ),
+            vol.Optional("dock"): str,
+            vol.Optional("port"): str,
+        },
+        extra=vol.ALLOW_EXTRA,
+    ),
+    _validate_ir_codeset,
 )
 
 

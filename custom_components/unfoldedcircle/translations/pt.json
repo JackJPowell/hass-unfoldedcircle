@@ -303,5 +303,12 @@
     "failed_to_send_command": {
       "message": "Falha ao enviar o comando para o comando. Verifique os dados introduzidos."
     }
+  },
+  "entity": {
+    "update": {
+      "release_notes_messages": {
+        "download_progress": "Se o firmware ainda não tiver sido transferido, os primeiros 10% da barra de progresso mostram a transferência. A instalação começa automaticamente quando a transferência termina. A barra passa então a mostrar o progresso da instalação comunicado pelo comando, mantendo-se nos 10% até que o progresso da instalação ultrapasse esse valor."
+      }
+    }
   }
 }

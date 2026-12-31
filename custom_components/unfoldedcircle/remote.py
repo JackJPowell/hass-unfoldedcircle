@@ -7,9 +7,9 @@ from typing import Any
 from unfurled.helpers.models import UpdateType
 
 from homeassistant.components.remote import (
-    ATTR_ACTIVITY,
     RemoteEntity,
     RemoteEntityFeature,
+    RemoteServiceArgument,
 )
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant, callback
@@ -100,7 +100,7 @@ class RemoteSensor(UnfoldedCircleEntity, RemoteEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn the entity on, optionally starting a requested activity."""
-        requested_activity = kwargs.get(ATTR_ACTIVITY)
+        requested_activity = kwargs.get(RemoteServiceArgument.ACTIVITY)
         toggle_activity = requested_activity or self.config_entry.options.get(
             REMOTE_ON_BEHAVIOR
         )

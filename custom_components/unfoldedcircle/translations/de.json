@@ -294,5 +294,12 @@
       "title": "Dock {name} ist nicht erreichbar",
       "description": "Das Dock hat nicht geantwortet. Fehler: {error}. Die Hauptfernbedienung funktioniert weiterhin normal, dock-spezifische Funktionen sind jedoch nicht verfügbar, solange das Dock offline ist. Dieser Hinweis wird automatisch entfernt, sobald das Dock wieder antwortet."
     }
+  },
+  "entity": {
+    "update": {
+      "release_notes_messages": {
+        "download_progress": "Wenn die Firmware noch nicht heruntergeladen wurde, zeigen die ersten 10% des Fortschrittsbalkens den Download an. Die Installation startet automatisch, sobald der Download abgeschlossen ist. Danach zeigt der Fortschrittsbalken den von der Fernbedienung gemeldeten Installationsfortschritt an und bleibt bei 10%, bis der Installationsfortschritt diesen Wert überschreitet."
+      }
+    }
   }
 }

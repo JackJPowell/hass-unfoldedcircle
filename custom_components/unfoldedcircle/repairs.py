@@ -26,10 +26,9 @@ _LOGGER = logging.getLogger(__name__)
 class WebSocketRepairFlow(RepairsFlow):
     """Handler for an issue fixing flow."""
 
-    def __init__(self, hass, issue_id, data) -> None:
+    def __init__(self, hass, data) -> None:
         super().__init__()
         self.data = data
-        self.issue_id = issue_id
         self.hass = hass
         self.config_entry: UnfoldedCircleConfigEntry = self.data.get("config_entry")
         self.coordinator = self.config_entry.runtime_data.coordinator
@@ -98,10 +97,9 @@ class WebSocketRepairFlow(RepairsFlow):
 class DockPasswordRepairFlow(RepairsFlow):
     """Repair a dock password stored on a config subentry."""
 
-    def __init__(self, hass, issue_id, data) -> None:
+    def __init__(self, hass, data) -> None:
         super().__init__()
         self.data = data
-        self.issue_id = issue_id
         self.hass = hass
         self.config_entry: UnfoldedCircleConfigEntry = self.data["config_entry"]
         self.subentry = self.data["subentry"]
@@ -150,9 +148,9 @@ async def async_create_fix_flow(
 ) -> RepairsFlow:
     """Create flow."""
     if issue_id.startswith("websocket_connection_"):
-        return WebSocketRepairFlow(hass, issue_id, data)
+        return WebSocketRepairFlow(hass, data)
     if issue_id.startswith("dock_password_"):
-        return DockPasswordRepairFlow(hass, issue_id, data)
+        return DockPasswordRepairFlow(hass, data)
 
 
 class WebsocketFailure(Exception):

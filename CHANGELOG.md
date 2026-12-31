@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## v2.3.7
+
+### Added
+
+- Firmware update details now explain that downloading uses the first 10% of the progress bar, followed by installation progress. This guidance is translated and appears on Home Assistant versions that support release-notes messages.
+
+### Changed
+
+- In Home Assistant 2027.1 and later, Send IR Commands only shows the Codeset field after a Device/Manufacturer is entered. Calls that specify a codeset without a manufacturer now show a clear error.
+
+### Fixed
+
+- Improved compatibility with newer Home Assistant versions for Remote controls, button backlights, and connection and Dock password repair dialogs.
+
 ## v2.3.6
 
 ### Added

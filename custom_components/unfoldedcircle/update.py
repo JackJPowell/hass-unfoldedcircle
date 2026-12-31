@@ -20,7 +20,21 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import UnfoldedCircleConfigEntry, UnfoldedCircleDockCoordinator
+from .const import DOMAIN
 from .entity import UnfoldedCircleDockEntity, UnfoldedCircleEntity
+
+# Release notes messages are unavailable on our minimum supported HA version.
+try:
+    from homeassistant.components.update import UpdateReleaseNotesMessage
+except ImportError:
+    _DOWNLOAD_PROGRESS_MESSAGES = ()
+else:
+    _DOWNLOAD_PROGRESS_MESSAGES = (
+        UpdateReleaseNotesMessage(
+            translation_domain=DOMAIN,
+            translation_key="download_progress",
+        ),
+    )
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,6 +108,27 @@ class Update(UnfoldedCircleEntity, UpdateEntity):
         self._attr_title = f"{self.coordinator.api.device.name} Firmware"
 
     @property
+    def release_notes_messages(self) -> tuple[Any, ...]:
+        """Explain download progress until the firmware is ready to install."""
+        update_info = self.coordinator.api.system.update_info
+        if (
+            update_info.in_progress
+            or update_info.update_percent > 0
+            or update_info.download_percent >= 100
+            or (
+                self._updated_requested
+                and (self._download_percentage >= 100 or self._installation_started)
+            )
+            or any(
+                update.get("version") == update_info.latest_version
+                and update.get("state") == "DOWNLOADED"
+                for update in update_info.available
+            )
+        ):
+            return ()
+        return _DOWNLOAD_PROGRESS_MESSAGES
+
+    @property
     def update_percentage(self) -> int | float | None:
         """Reserve the first ten percent for downloading the firmware."""
         if not self._updated_requested:
@@ -153,7 +188,7 @@ class Update(UnfoldedCircleEntity, UpdateEntity):
             battery_level = self.coordinator.api.state.battery_level
             try:
                 battery_percentage = float(battery_level)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 battery_percentage = None
 
             if ex.status_code == 503 and (

@@ -1,6 +1,50 @@
+# This is a Home Assistant custom integration, distributed through HACS.
+# Runtime dependencies and the release version live in manifest.json;
+# development environments are installed from the requirements files.
+
+[tool.ruff]
+# Match the Python 3.14 devcontainer and Home Assistant runtime.
+target-version = "py314"
+line-length = 88
+extend-exclude = ["config"]
+
+[tool.ruff.lint]
+# Basic correctness checks plus import sorting. Keep this explicit so tool
+# upgrades do not silently change the project's lint policy.
+select = ["E4", "E7", "E9", "F", "I"]
+
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
-known-first-party = ["homeassistant", "tests"]
+known-first-party = ["custom_components", "homeassistant", "tests"]
 forced-separate = ["tests"]
 combine-as-imports = true
 split-on-trailing-comma = false
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-config --strict-markers"
+# Async tests explicitly opt in with @pytest.mark.asyncio.
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.mypy]
+python_version = "3.14"
+files = ["custom_components/unfoldedcircle"]
+namespace_packages = true
+explicit_package_bases = true
+# Follow dependency types without reporting errors in dependency source files.
+follow_imports = "silent"
+warn_unused_configs = true
+show_error_codes = true
+pretty = true
+
+[[tool.mypy.overrides]]
+# Unfurled currently ships without a py.typed marker or type stubs.
+module = ["unfurled.*"]
+ignore_missing_imports = true

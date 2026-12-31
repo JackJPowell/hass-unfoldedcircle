@@ -1295,7 +1295,9 @@ async def _async_configure_new_entities(
     """Configure only entities selected in this submission on the Remote."""
     selected = set(selected_entity_ids)
     for attempt in range(5):
-        available_entities = await remote.integrations.available_entities(integration_id)
+        available_entities = await remote.integrations.available_entities(
+            integration_id
+        )
         remote_entity_ids = [
             entity.id
             for entity in available_entities

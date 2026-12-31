@@ -217,7 +217,7 @@ class UnfoldedCircleSensor(UnfoldedCircleEntity, SensorEntity):
         battery_level = self.get_value()
         try:
             percentage = min(100, max(0, int(float(battery_level))))
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             return "mdi:battery-unknown"
 
         if self.coordinator.api.state.is_charging:

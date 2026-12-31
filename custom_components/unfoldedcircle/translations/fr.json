@@ -304,5 +304,12 @@
     "failed_to_send_command": {
       "message": "Échec de l’envoi de la commande à la télécommande. Vérifiez vos entrées."
     }
+  },
+  "entity": {
+    "update": {
+      "release_notes_messages": {
+        "download_progress": "Si le micrologiciel n’a pas encore été téléchargé, les premiers 10% de la barre de progression représentent le téléchargement. L’installation démarre automatiquement une fois le téléchargement terminé. La barre affiche ensuite la progression de l’installation signalée par la télécommande et reste à 10% jusqu’à ce que cette progression dépasse ce seuil."
+      }
+    }
   }
 }

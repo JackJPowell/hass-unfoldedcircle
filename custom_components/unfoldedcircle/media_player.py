@@ -139,8 +139,7 @@ class MediaPlayerUCRemote(UnfoldedCircleEntity, MediaPlayerEntity):
 
         activity = active_entity.activity
         if (
-            activity is not None
-            and activity.volume_mute_command is not None
+            activity is not None and activity.volume_mute_command is not None
         ) or "media_player.mute_toggle" in active_entity.available_commands:
             features |= MediaPlayerEntityFeature.VOLUME_MUTE
 
@@ -540,10 +539,7 @@ class MediaPlayerUCRemote(UnfoldedCircleEntity, MediaPlayerEntity):
 
     async def async_mute_volume(self, mute: bool) -> None:
         """Set mute state through the activity mute-command mapping."""
-        if (
-            self._active_media_entity
-            and bool(mute) != bool(self.is_volume_muted)
-        ):
+        if self._active_media_entity and bool(mute) != bool(self.is_volume_muted):
             await self._active_media_entity.mute_toggle()
 
     async def async_set_volume_level(self, volume: float) -> None:
@@ -605,7 +601,7 @@ class MediaPlayerUCRemote(UnfoldedCircleEntity, MediaPlayerEntity):
                     self._async_refresh_active_media_entity(self._active_media_entity),
                     "refresh Unfolded Circle active media player",
                 )
-        except (KeyError, IndexError):
+        except KeyError, IndexError:
             _LOGGER.debug(
                 "Unfolded Circle Remote MediaPlayer _handle_coordinator_update error"
             )

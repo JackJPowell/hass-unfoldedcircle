@@ -294,5 +294,12 @@
       "title": "Dock {name} is unreachable",
       "description": "The dock did not respond. Error: {error}. The main remote will continue to work normally, but dock-specific features are unavailable while the dock is offline. This notice clears automatically once the dock responds again."
     }
+  },
+  "entity": {
+    "update": {
+      "release_notes_messages": {
+        "download_progress": "If the firmware has not already been downloaded, the first 10% of the progress bar shows the download. Installation starts automatically when the download is complete. The progress bar then shows the installation progress reported by the remote, staying at 10% until installation progress exceeds it."
+      }
+    }
   }
 }

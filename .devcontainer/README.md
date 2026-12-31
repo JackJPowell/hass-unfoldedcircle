@@ -45,3 +45,26 @@ With the development container,
 you can test your custom component in Home Assistant with step by step debugging.
 
 Launch the debugger with the existing debugging configuration `Home Assistant`.
+
+### Python checks
+
+Run these commands from the repository root after installing the development
+requirements:
+
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy
+```
+
+`pyproject.toml` configures Ruff, pytest, and mypy for Python 3.14. Pytest discovers
+`tests/`, and mypy checks `custom_components/unfoldedcircle/`. Formatting and
+mypy may report existing source issues; the configuration does not suppress them.
+The optional Pylint editor extension continues to use `pylintrc`.
+
+Runtime dependencies and the release version are maintained in
+`custom_components/unfoldedcircle/manifest.json`. Container dependencies remain
+in `requirements.txt` / `requirements_all.txt`, with test and lint tools in
+`requirements_dev.txt`. Keep the Ruff pin in that file and
+`.pre-commit-config.yaml` aligned when upgrading.

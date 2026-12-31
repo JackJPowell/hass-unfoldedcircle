@@ -83,6 +83,9 @@ send_ir_command:
       name: Manufacturer Codeset Name
       description: Manufacturer codeset name (used with a manufacturer device).
       required: false
+      visible:
+        field: device
+        operator: exists
       selector:
         text:
     command:

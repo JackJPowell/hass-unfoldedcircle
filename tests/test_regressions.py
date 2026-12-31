@@ -22,6 +22,7 @@ from custom_components.unfoldedcircle.issues import (
     websocket_connection_issue_id,
 )
 from custom_components.unfoldedcircle.repairs import (
+    DockPasswordRepairFlow,
     WebSocketRepairFlow,
     async_create_fix_flow,
 )
@@ -88,7 +89,8 @@ async def test_websocket_repair_schedules_reload_without_data_change():
     entry = Mock(entry_id="remote-entry", data={"host": "remote"})
     entry.runtime_data.coordinator.config_entry = entry
     issue_id = websocket_connection_issue_id(entry.entry_id)
-    flow = WebSocketRepairFlow(hass, issue_id, {"config_entry": entry})
+    flow = WebSocketRepairFlow(hass, {"config_entry": entry})
+    flow.context = {"issue_id": issue_id}
     with (
         patch(
             "custom_components.unfoldedcircle.repairs.register_system_and_driver",
@@ -341,3 +343,50 @@ def test_activity_group_select_publishes_on_media_player_update():
     select._handle_coordinator_update()
 
     assert published == [("Watch TV", {"TV": "PLAYING"}), (POWER_OFF_LABEL, {})]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("issue_id", "flow_type"),
+    [
+        ("websocket_connection_entry-one", WebSocketRepairFlow),
+        ("dock_password_entry-one_dock-id", DockPasswordRepairFlow),
+    ],
+)
+async def test_repair_flows_use_manager_context(issue_id, flow_type):
+    """Constructors must not set the issue ID; the manager supplies it later."""
+    from homeassistant.components.repairs import RepairsFlow
+
+    def reject_issue_id_assignment(self, value):
+        pytest.fail("Repair flows must obtain issue_id from their context")
+
+    issue_id_property = property(RepairsFlow.issue_id.fget, reject_issue_id_assignment)
+    with patch.object(RepairsFlow, "issue_id", issue_id_property):
+        flow = await async_create_fix_flow(
+            Mock(), issue_id, {"config_entry": Mock(), "subentry": Mock()}
+        )
+        flow.context = {"issue_id": issue_id}
+        assert isinstance(flow, flow_type)
+        assert flow.issue_id == issue_id
+
+
+@pytest.mark.asyncio
+async def test_dock_password_repair_deletes_context_issue():
+    """A successful password repair clears the issue supplied by the manager."""
+    hass = Mock()
+    entry = Mock()
+    subentry = Mock(data={"id": "dock-id", "password": "old"})
+    dock = entry.runtime_data.remote.find_dock.return_value
+    dock.validate_password = AsyncMock(return_value=True)
+    issue_id = dock_password_issue_id("entry-one", "dock-id")
+    flow = await async_create_fix_flow(
+        hass, issue_id, {"config_entry": entry, "subentry": subentry}
+    )
+    flow.context = {"issue_id": issue_id}
+    with patch("custom_components.unfoldedcircle.repairs.async_delete_issue") as delete:
+        result = await flow.async_step_confirm({"password": "new"})
+    assert result["reason"] == "reauth_successful"
+    delete.assert_called_once_with(hass, issue_id)
+    hass.config_entries.async_update_subentry.assert_called_once_with(
+        entry, subentry, data={"id": "dock-id", "password": "new"}
+    )
