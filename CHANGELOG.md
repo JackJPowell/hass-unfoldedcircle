@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Firmware update details now explain that downloading uses the first 10% of the progress bar, followed by installation progress. This guidance is translated and appears on Home Assistant versions that support release-notes messages.
+- Marketplace category information adding support for filtering and discovery
 
 ### Changed
 

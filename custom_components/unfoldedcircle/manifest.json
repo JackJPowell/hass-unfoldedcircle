@@ -15,6 +15,6 @@
     "unfurled==0.7.0",
     "wakeonlan==4.0.0"
   ],
-  "version": "v2.3.6",
+  "version": "v2.3.7",
   "zeroconf": ["_uc-remote._tcp.local."]
 }
